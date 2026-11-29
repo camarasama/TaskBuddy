@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { adminApi } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import { RecentFamiliesPanel } from '@/components/admin/RecentPanels';
+import { FamilyKindBadge } from '@/components/admin/FamilyKindBadge';
 
 interface Family {
   id: string;
@@ -21,6 +22,9 @@ interface Family {
   familyCode: string;
   isSuspended: boolean;
   suspendedAt: string | null;
+  isTestAccount?: boolean;
+  isDemoAccount?: boolean;
+  demoSource?: string | null;
   createdAt: string;
   _count: { users: number };
   settings: { timezone: string; language: string } | null;
@@ -178,7 +182,14 @@ export default function AdminFamiliesPage() {
               data?.families.map((family) => (
                 <tr key={family.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-medium text-slate-800">
-                    {family.familyName}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {family.familyName}
+                      <FamilyKindBadge
+                        isDemoAccount={family.isDemoAccount}
+                        demoSource={family.demoSource}
+                        isTestAccount={family.isTestAccount}
+                      />
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-slate-500 font-mono text-xs">
                     {family.familyCode || '-'}

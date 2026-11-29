@@ -21,7 +21,7 @@ jest.mock('../src/services/database', () => ({
 import { app } from '../src/index';
 import { config } from '../src/config';
 import { jwtSignOptions } from '../src/utils/jwt';
-import { isBlockedForDemo, isDemoFamily, clearDemoFamilyCache } from '../src/services/demoAccount';
+import { isBlockedForDemo, isDemoFamily, clearDemoFamilyCache, parseDemoSource } from '../src/services/demoAccount';
 import { EmailService } from '../src/services/email';
 
 const DEMO = 'demo-family';
@@ -158,5 +158,19 @@ describe('EmailService for the demo family', () => {
 
     expect(result).toBe('suppressed');
     expect(emailLogCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe('parseDemoSource (create-demo-family --source)', () => {
+  it('accepts a launch-site slug and lowercases it', () => {
+    expect(parseDemoSource('reddit')).toBe('reddit');
+    expect(parseDemoSource(' Reddit ')).toBe('reddit');
+    expect(parseDemoSource('product-hunt')).toBe('product-hunt');
+  });
+
+  it('refuses a missing, too-short, too-long or unsafe source', () => {
+    for (const bad of [undefined, '', 'r', '-reddit', 'red dit', 'reddit@x', 'a'.repeat(41)]) {
+      expect(() => parseDemoSource(bad)).toThrow(/--source is required/);
+    }
   });
 });
