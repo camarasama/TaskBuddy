@@ -175,7 +175,18 @@
     // case is that app freezing on that one device. No data exposed, backend and web unaffected.
     // query-string 7 pins ^0.2.2, so 0.5.1 is out of reach without forcing a major into the app.
     // RE-TRIAGE: with DEP-13 (expo-router on query-string >= 8), or at once if it reaches backend/web.
-    "GHSA-qr28-fpjm-wq7f"
+    "GHSA-qr28-fpjm-wq7f",
+
+    // DEP-23 - effect ReDoS in Schema.TemplateLiteral (GHSA-7589-6fvf-x4pw, high, <=3.22.0).
+    // Owner-approved 2026-11-29.
+    // PRISMA CLI only: backend -> prisma -> @prisma/config, which pins effect EXACTLY at 3.20.0 in every
+    // 7.x release (7.9.0..7.10.1). It loads prisma.config.ts for `migrate`/`generate`; the running API
+    // uses @prisma/client + @prisma/adapter-pg, neither of which depends on effect, and no user input
+    // ever reaches it. A root `overrides.effect` was tried and npm marks it "invalid" without applying
+    // it, and the lockfile must not be hand-forced.
+    // RE-TRIAGE: when @prisma/config moves to effect >= 3.22.1 (or Prisma 8), or at once if effect
+    // appears under @prisma/client or anything the server loads at runtime.
+    "GHSA-7589-6fvf-x4pw"
 
     // nanoid (GHSA-2v37-7h3g-55p8, high, <3.3.17) surfaced alongside DEP-10 and is deliberately
     // NOT here — it was FIXED. `npm update nanoid` took the tree to 3.3.18. It was runtime-reachable
