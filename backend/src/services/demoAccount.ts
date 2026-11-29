@@ -96,6 +96,19 @@ export async function isDemoFamily(familyId: string | null | undefined): Promise
   return value;
 }
 
+/**
+ * The label naming where a demo family's logins were posted ("reddit", "microlaunch"). Shown on
+ * the admin family pages; one demo family per source. Lowercase letters, digits and hyphens only,
+ * 2 to 40 characters, because it also becomes part of the default parent email.
+ */
+export function parseDemoSource(raw: string | undefined): string {
+  const source = (raw ?? '').trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(source)) {
+    throw new Error('--source is required: 2-40 lowercase letters, digits or hyphens, e.g. --source reddit');
+  }
+  return source;
+}
+
 /** Tests only. */
 export function clearDemoFamilyCache(): void {
   cache.clear();

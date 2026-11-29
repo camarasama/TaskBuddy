@@ -46,6 +46,9 @@ model Family {
   /// The public demo family whose logins are posted on launch sites. Blocks account-changing
   /// actions and all email for it (services/demoAccount.ts). Set only by create-demo-family.
   isDemoAccount        Boolean   @default(false) @map("is_demo_account")
+  /// Where a demo family's logins were posted (e.g. "reddit"), so the admin pages can tell the demo
+  /// families apart. Set only by create-demo-family --source. Null on real families.
+  demoSource           String?   @map("demo_source") @db.VarChar(40)
   /// An admin paused the re-engagement emails for this family. Null = not paused.
   reengagementPausedAt DateTime? @map("reengagement_paused_at")
 

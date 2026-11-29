@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation';
 import { adminApi } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import { adminInsightsApi } from '@/lib/adminInsightsApi';
+import { FamilyKindBadge } from '@/components/admin/FamilyKindBadge';
 
 interface Member {
   id: string;
@@ -45,6 +46,8 @@ interface FamilyDetail {
   createdAt: Date;
   lastActiveAt: Date | null;
   isTestAccount: boolean;
+  isDemoAccount?: boolean;
+  demoSource?: string | null;
   reengagementPausedAt: Date | null;
   users: Member[];
   settings: { timezone: string; language: string } | null;
@@ -159,7 +162,14 @@ export default function AdminFamilyDetailPage({ params }: { params: Promise<{ id
       <div className="bg-white rounded-xl border border-slate-200 p-6">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-slate-800">{family.familyName}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-semibold text-slate-800">{family.familyName}</h2>
+              <FamilyKindBadge
+                isDemoAccount={family.isDemoAccount}
+                demoSource={family.demoSource}
+                isTestAccount={family.isTestAccount}
+              />
+            </div>
             <div className="text-sm text-slate-500 mt-1 font-mono">{family.familyCode}</div>
             <div className="text-xs text-slate-400 mt-1">
               Registered {formatDate(family.createdAt)}

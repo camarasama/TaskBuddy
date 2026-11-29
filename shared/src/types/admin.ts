@@ -28,6 +28,11 @@ export interface AdminFamilyRow {
   isSuspended: boolean;
   suspendedAt: Date | null;
   suspendedBy: string | null;
+  isTestAccount: boolean;
+  /** A public demo family whose logins are posted on a launch site. */
+  isDemoAccount: boolean;
+  /** Where that demo family's logins were posted, e.g. "reddit". Null for real families. */
+  demoSource: string | null;
   _count: { users: number };
   // The list endpoint only selects timezone/language from settings (not the full record).
   settings: { timezone: string; language: string } | null;
@@ -77,6 +82,8 @@ export interface AdminFamilyDetail {
   lastActiveAt: Date | null;
   /** Excluded from admin KPIs and never sent re-engagement email. */
   isTestAccount: boolean;
+  isDemoAccount: boolean;
+  demoSource: string | null;
   reengagementPausedAt: Date | null;
   settings: FamilySettings | null;
   users: AdminFamilyMemberRow[];

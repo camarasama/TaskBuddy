@@ -5,11 +5,13 @@
  * is_demo_account, which turns off account changes, email and uploads for it (services/
  * demoAccount.ts), and is_test_account, so admin KPIs and re-engagement email skip it.
  *
- *   node backend/dist/scripts/create-demo-family.js
- *   node backend/dist/scripts/create-demo-family.js --email demo@gettaskbuddy.com
+ *   node backend/dist/scripts/create-demo-family.js --source reddit
+ *   node backend/dist/scripts/create-demo-family.js --source reddit --email demo-reddit@gettaskbuddy.com
  *
- * Refuses to run if a demo family already exists. Prints the logins once at the end; the passwords
- * are generated here and stored only as hashes.
+ * --source names where the logins get posted. It is shown as a badge on the admin family pages, so
+ * each launch site gets its own demo family and they can be told apart. Refuses to run if a demo
+ * family with that source already exists. Prints the logins once at the end; the passwords are
+ * generated here and stored only as hashes.
  *
  * Everything after the account itself goes through the real services (TaskService, RewardService),
  * so points, XP, levels, streaks and achievements are what the app itself would have computed.
@@ -21,6 +23,7 @@ import { prisma } from '../services/database';
 import { authService } from '../services/auth';
 import { TaskService } from '../services/TaskService';
 import { RewardService } from '../services/RewardService';
+import { parseDemoSource } from '../services/demoAccount';
 import { CONSENT_VERSIONS, difficultyFromPoints } from '@taskbuddy/shared';
 
 const FAMILY_NAME = 'TaskBuddy Demo Family';
@@ -108,11 +111,15 @@ async function complete(familyId: string, childId: string, assignmentId: string)
 }
 
 async function main() {
-  const email = (argValue('--email') ?? 'demo@gettaskbuddy.com').toLowerCase();
+  const source = parseDemoSource(argValue('--source'));
+  const email = (argValue('--email') ?? `demo-${source}@gettaskbuddy.com`).toLowerCase();
 
-  const existing = await prisma.family.findFirst({ where: { isDemoAccount: true }, select: { id: true } });
+  const existing = await prisma.family.findFirst({
+    where: { isDemoAccount: true, demoSource: source },
+    select: { id: true },
+  });
   if (existing) {
-    throw new Error(`A demo family already exists (${existing.id}). Not creating a second one.`);
+    throw new Error(`A "${source}" demo family already exists (${existing.id}). Not creating a second one.`);
   }
 
   // Public anyway, but long enough that nobody guesses it before the post goes up.
@@ -127,7 +134,7 @@ async function main() {
   // Flag FIRST: every service call below would otherwise send real email for this family.
   await prisma.family.update({
     where: { id: family.id },
-    data: { isDemoAccount: true, isTestAccount: true },
+    data: { isDemoAccount: true, isTestAccount: true, demoSource: source },
   });
   await prisma.user.update({ where: { id: parent.id }, data: { emailVerifiedAt: new Date() } });
   // The demo children are fictional. Recorded as verified so the app treats the family like any
@@ -182,7 +189,7 @@ async function main() {
 
   console.log(`
 Demo family created: ${FAMILY_NAME} (${family.id})
-Flags: is_demo_account = true, is_test_account = true
+Flags: is_demo_account = true, is_test_account = true, demo_source = ${source}
 
 Parent login (https://app.gettaskbuddy.com/login)
   email:    ${email}
